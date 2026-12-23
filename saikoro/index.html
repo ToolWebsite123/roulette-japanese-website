@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d060c">
+<title>サイコロ｜最大10個・多面ダイス対応の無料サイコロ</title><meta name="description" content="開いてすぐ振れる無料サイコロ。最大10個、4面から100面・カスタム面数、合計と履歴付き。">
+<link rel="stylesheet" href="../assets/common.css"><style>#dice{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:18px 0;cursor:pointer}
+.die{width:96px;height:96px;background:#f6e8ea;border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.die.pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14px}
+.pip{border-radius:50%}.pip.on{background:#4a0e1c}
+.die.num{color:#4a0e1c;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800}</style></head>
+<body>
+<header class="site"><div class="bar"><a class="logo" href="../">きめ<span>ぐる</span></a>
+<nav class="main" aria-label="ツール一覧"><a href="../">ルーレット</a><a href="../web-roulette/">Webルーレット</a><a href="../amidakuji/">あみだくじ</a><a href="../saikoro/" aria-current="page">サイコロ</a><a href="../coin-toss/">コイントス</a><a href="../random-number/">ランダム数字</a></nav></div></header>
+<main><h1>サイコロ｜最大10個・多面ダイス対応</h1>
+<p class="lead">開いてすぐ振れます。ボードゲームやTRPG、ちょっとした数決めに。</p>
+<section class="card" aria-label="サイコロ">
+<div id="dice" role="img" aria-label="サイコロ。タップでも振れます"></div>
+<div class="result" id="result" aria-live="polite">振るボタンを押してください</div>
+<div class="row" style="justify-content:center">
+<button class="btn" id="rollBtn" type="button">サイコロを振る</button>
+<label class="switch"><input type="checkbox" id="diceSound" checked>音を出す</label>
+</div>
+<div class="grid2" style="margin-top:16px">
+<div><label for="diceCount">個数（1〜10）</label><input type="number" id="diceCount" min="1" max="10" value="2"></div>
+<div><label for="faces">面の数</label>
+<select id="faces"><option value="4">4面</option><option value="6" selected>6面</option><option value="8">8面</option>
+<option value="10">10面</option><option value="12">12面</option><option value="20">20面</option><option value="100">100面</option>
+<option value="0">カスタム</option></select></div>
+</div>
+<div id="customWrap" style="display:none"><label for="customFaces">カスタム面数（2〜1000）</label>
+<input type="number" id="customFaces" min="2" max="1000" value="6"></div>
+</section>
+<section class="card" style="margin-top:16px" aria-label="履歴">
+<h2 style="margin-top:0;font-size:18px">結果の履歴</h2>
+<ul class="history" id="history"></ul>
+<div class="row"><button class="btn sub small" id="copyBtn" type="button">履歴をコピー</button>
+<button class="btn sub small" id="clearBtn" type="button">履歴を消す</button></div>
+<p class="note">目はブラウザの暗号用乱数（crypto.getRandomValues）で公平に決まります。</p>
+</section></main>
+<footer class="site"><div class="in"><span>きめぐる（仮）</span>
+<a href="../about/">このサイトについて</a><a href="../privacy/">プライバシー</a><a href="../terms/">利用規約</a></div></footer>
+<script src="../assets/common.js"></script><script src="../assets/dice.js"></script>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d060c">
+<title>ランダム数字｜範囲指定・重複なし対応の乱数生成</title><meta name="description" content="最小と最大を指定してランダムな数字を出します。重複なし、並べ替え、出た数字の除外に対応。">
+<link rel="stylesheet" href="../assets/common.css"><style></style></head>
+<body>
+<header class="site"><div class="bar"><a class="logo" href="../">きめ<span>ぐる</span></a>
+<nav class="main" aria-label="ツール一覧"><a href="../">ルーレット</a><a href="../web-roulette/">Webルーレット</a><a href="../amidakuji/">あみだくじ</a><a href="../saikoro/">サイコロ</a><a href="../coin-toss/">コイントス</a><a href="../random-number/" aria-current="page">ランダム数字</a></nav></div></header>
+<main><h1>ランダム数字｜範囲を指定して数字を出す</h1>
+<p class="lead">抽選番号、ビンゴ、席番号などに。重複なし・並べ替え・出た数字の除外に対応しています。</p>
+<section class="card" aria-label="ランダム数字">
+<div class="result" id="result" aria-live="polite" style="word-break:break-all">ボタンを押してください</div>
+<div class="row" style="justify-content:center">
+<button class="btn" id="genBtn" type="button">数字を出す</button>
+<button class="btn sub" id="copyBtn" type="button">数字をコピー</button>
+</div>
+<div class="grid2" style="margin-top:16px">
+<div><label for="min">最小</label><input type="number" id="min" value="1"></div>
+<div><label for="max">最大</label><input type="number" id="max" value="100"></div>
+<div><label for="numCount">出す個数（最大1000）</label><input type="number" id="numCount" min="1" max="1000" value="1"></div>
+<div><label>よく使う範囲</label><div class="row">
+<button class="btn sub small" type="button" data-range="1-10">1〜10</button>
+<button class="btn sub small" type="button" data-range="1-100">1〜100</button>
+<button class="btn sub small" type="button" data-range="1-75">ビンゴ 1〜75</button>
+</div></div></div>
+<div class="row" style="margin-top:14px;gap:18px">
+<label class="switch"><input type="checkbox" id="unique">重複なし</label>
+<label class="switch"><input type="checkbox" id="decimals">小数（2桁）</label>
+<label class="switch"><input type="checkbox" id="sort">小さい順に並べる</label>
+<label class="switch"><input type="checkbox" id="excludeDrawn">出た数字を除外していく</label>
+<button class="btn sub small" id="resetPoolBtn" type="button">除外をリセット</button>
+</div>
+<p class="note" id="poolNote"></p>
+</section>
+<section class="card" style="margin-top:16px" aria-label="履歴">
+<h2 style="margin-top:0;font-size:18px">結果の履歴</h2>
+<ul class="history" id="history"></ul>
+<div class="row"><button class="btn sub small" id="copyHistoryBtn" type="button">履歴をコピー</button>
+<button class="btn sub small" id="clearBtn" type="button">履歴を消す</button></div>
+<p class="note">数字はブラウザの暗号用乱数（crypto.getRandomValues）で公平に決まります。</p>
+</section></main>
+<footer class="site"><div class="in"><span>きめぐる（仮）</span>
+<a href="../about/">このサイトについて</a><a href="../privacy/">プライバシー</a><a href="../terms/">利用規約</a></div></footer>
+<script src="../assets/common.js"></script><script src="../assets/random.js"></script>
+</body></html>

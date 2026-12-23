@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d060c">
+<title>あみだくじ｜無料で作れるオンラインあみだくじ</title><meta name="description" content="参加者とゴールを入れるだけ。線をたどる演出と結果コピー付きの無料あみだくじです。登録不要。">
+<link rel="stylesheet" href="../assets/common.css"><style></style></head>
+<body>
+<header class="site"><div class="bar"><a class="logo" href="../">きめ<span>ぐる</span></a>
+<nav class="main" aria-label="ツール一覧"><a href="../">ルーレット</a><a href="../web-roulette/">Webルーレット</a><a href="../amidakuji/" aria-current="page">あみだくじ</a><a href="../saikoro/">サイコロ</a><a href="../coin-toss/">コイントス</a><a href="../random-number/">ランダム数字</a></nav></div></header>
+<main><h1>あみだくじ｜名前とゴールを入れて線をたどる</h1>
+<p class="lead">参加者とゴールを入れるだけ。当たり・順番・当番をみんなの前で公平に決められます。</p>
+<div class="grid2">
+<section class="card" aria-label="あみだくじ">
+<div id="board"></div>
+<div class="row" id="nameBtns" style="margin-top:10px"></div>
+<div class="row" style="margin-top:12px">
+<button class="btn" id="allBtn" type="button">全員の結果を見る</button>
+<button class="btn sub" id="copyBtn" type="button">結果をコピー</button>
+<button class="btn sub" id="shareBtn" type="button">固定リンクをコピー</button>
+</div>
+<h2 style="font-size:18px">結果</h2>
+<ul class="history" id="results"></ul>
+<p class="note" id="fingerprint" role="status"></p>
+</section>
+<section class="card" aria-label="入力">
+<label for="names">参加者（1行に1人・最大12人）</label>
+<textarea id="names"></textarea>
+<label for="goals">ゴール（1行に1つ。足りない分は「はずれ」になります）</label>
+<textarea id="goals"></textarea>
+<label>ゴールのかんたん設定</label>
+<div class="row">
+<button class="btn sub small" type="button" data-tpl="atari">当たり1つ</button>
+<button class="btn sub small" type="button" data-tpl="junban">順番決め</button>
+<button class="btn sub small" type="button" data-tpl="touban">当番決め</button>
+</div>
+<div class="row" style="margin-top:14px">
+<label class="switch"><input type="checkbox" id="hideGoals" checked>ゴールを隠す</label>
+</div>
+<button class="btn" id="makeBtn" type="button" style="margin-top:14px">あみだくじを作り直す</button>
+<p class="note">横線はブラウザの暗号用乱数で引かれ、ゴールの位置もシャッフルされます（あみだくじはそのままだと真下のゴールに寄りやすいため）。入力はこの端末の中だけに保存されます。</p>
+</section></div></main>
+<footer class="site"><div class="in"><span>きめぐる（仮）</span>
+<a href="../about/">このサイトについて</a><a href="../privacy/">プライバシー</a><a href="../terms/">利用規約</a></div></footer>
+<script src="../assets/common.js"></script><script src="../assets/amida.js"></script>
+</body></html>

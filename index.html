@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d060c">
+<title>ルーレット｜項目を入れて回すだけの無料ルーレット作成ツール</title>
+<meta name="description" content="名前や候補を入れて回すだけ。確率%表示、当たりやすさ調整、除外・共有リンク対応の無料ルーレットです。登録不要。">
+<link rel="stylesheet" href="assets/common.css">
+<style>
+.wheel-wrap{position:relative;max-width:520px;margin:auto}
+#wheel{width:100%;height:auto;display:block;cursor:pointer}
+.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #dfac4c;z-index:2}
+.item-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14px}
+.item-row .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.item-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-row.excluded{opacity:.45}
+.item-row .pct{font-variant-numeric:tabular-nums;color:var(--muted);min-width:52px;text-align:right}
+.item-row .w{min-width:36px;text-align:center}
+#qrBox svg{background:#fff;padding:10px;border-radius:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="home" data-preset="gohan">
+<header class="site"><div class="bar">
+<a class="logo" href="">きめ<span>ぐる</span></a>
+<nav class="main" aria-label="ツール一覧">
+<a href="" aria-current="page">ルーレット</a>
+<a href="web-roulette/">Webルーレット</a>
+<a href="amidakuji/">あみだくじ</a>
+<a href="saikoro/">サイコロ</a>
+<a href="coin-toss/">コイントス</a>
+<a href="random-number/">ランダム数字</a>
+</nav></div></header>
+<main>
+<h1>ルーレット｜迷ったときは回して決めよう</h1>
+<p class="lead">候補を1行ずつ入れて回すだけ。ごはん、当番、順番など、決めにくいことを公平に決められます。</p>
+<div class="grid2">
+<section class="card" id="wheelCard" aria-label="ルーレット">
+<div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div>
+<canvas id="wheel" width="640" height="640" role="img" aria-label="ルーレットの円盤。タップでも回せます"></canvas></div>
+<div class="result" id="result" aria-live="polite">回すボタンを押してください</div>
+<div class="row" style="justify-content:center">
+<button class="btn" id="spinBtn" type="button">ルーレットを回す</button>
+<button class="btn sub" id="removeRespinBtn" type="button">当たった項目を外してもう一回</button>
+<button class="btn sub" id="undoBtn" type="button" style="display:none">元に戻す</button>
+<button class="btn sub" id="fsBtn" type="button">全画面で見せる</button>
+<button class="btn sub" id="imgBtn" type="button">結果画像を保存</button>
+</div>
+</section>
+<section class="card" aria-label="項目の編集">
+<label for="items">項目（1行に1つ。空行は無視されます）</label>
+<textarea id="items" placeholder="例：&#10;ラーメン&#10;カレー&#10;寿司"></textarea>
+<p class="note" id="countNote"></p>
+<p class="note" id="dupNote" role="alert"></p>
+<div class="row"><button class="btn sub small" id="mergeDupBtn" type="button">重複をまとめる</button></div>
+<label>番号で入れる（例：1〜30）</label>
+<div class="row"><input type="number" id="numFrom" value="1" style="width:90px" aria-label="番号のはじめ">
+<span>〜</span><input type="number" id="numTo" value="30" style="width:90px" aria-label="番号のおわり">
+<button class="btn sub small" id="numRangeBtn" type="button">番号を入れる</button></div>
+<p class="note">Excelや名簿の表を貼り付けると、1列目だけを取り込みます。</p>
+<div id="itemList" aria-label="項目ごとの当たりやすさ"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn sub small" id="shuffleBtn" type="button">シャッフル</button>
+<button class="btn sub small" id="sortBtn" type="button">並べ替え</button>
+<button class="btn sub small" id="restoreBtn" type="button">除外を全て戻す</button>
+<button class="btn sub small" id="clearBtn" type="button">クリア</button>
+<button class="btn sub small" id="shareBtn" type="button">共有リンクをコピー</button>
+<button class="btn sub small" id="qrBtn" type="button">QRコードを表示</button>
+</div>
+<div id="qrBox" style="display:none;max-width:280px;margin:10px auto;text-align:center"></div>
+<label>できあいセット</label>
+<div class="row">
+<button class="btn sub small" type="button" data-preset="gohan">今日のごはん</button>
+<button class="btn sub small" type="button" data-preset="touban">当番決め</button>
+<button class="btn sub small" type="button" data-preset="yesno">Yes / No</button>
+<button class="btn sub small" type="button" data-preset="junban">順番決め</button>
+</div>
+<label>マイリスト（名前を付けて保存）</label>
+<div class="row"><input type="text" id="tplName" placeholder="例：3年2組" style="flex:1;min-width:120px">
+<button class="btn sub small" id="tplSaveBtn" type="button">保存</button></div>
+<div class="row" style="margin-top:6px"><select id="tplSelect" style="flex:1;min-width:120px" aria-label="保存済みリスト"></select>
+<button class="btn sub small" id="tplLoadBtn" type="button">読み込む</button>
+<button class="btn sub small" id="tplDeleteBtn" type="button">削除</button></div>
+<div class="controls">
+<div><label for="pickN">一度に選ぶ数</label>
+<select id="pickN"><option value="1">1つ</option><option value="2">2つ</option><option value="3">3つ</option><option value="5">5つ</option></select></div>
+<div><label for="duration">回る時間</label>
+<select id="duration"><option value="2500">サクッと（約2.5秒）</option><option value="4500" selected>標準（約4.5秒）</option><option value="8000">ゆっくり（約8秒）</option></select></div>
+<div><label for="palette">色</label>
+<select id="palette"><option value="vivid">ビビッド</option><option value="pastel">パステル</option><option value="wafu">和風</option><option value="mono">モノクロ</option></select></div>
+</div>
+<div class="row" style="margin-top:14px;gap:18px">
+<label class="switch"><input type="checkbox" id="autoExclude">当たった項目を自動で除外</label>
+<label class="switch"><input type="checkbox" id="sound" checked>音を出す</label>
+<label class="switch"><input type="checkbox" id="confetti" checked>紙吹雪</label>
+<label class="switch"><input type="checkbox" id="countdown">3・2・1カウント</label>
+<label class="switch"><input type="checkbox" id="verifyMode">公平モード（回す前にハッシュ公開）</label>
+</div>
+</section>
+</div>
+<p class="note" id="commitNote" role="status"></p>
+<section class="card" style="margin-top:16px" aria-label="結果の履歴">
+<h2 style="margin-top:0;font-size:18px">結果の履歴</h2>
+<ul class="history" id="history"></ul>
+<div class="row">
+<button class="btn sub small" id="copyHistoryBtn" type="button">履歴をコピー</button>
+<button class="btn sub small" id="clearHistoryBtn" type="button">履歴を消す</button>
+</div>
+<p class="note">結果はブラウザの暗号用乱数（crypto.getRandomValues）で公平に決まります。入力した項目はこの端末の中だけに保存され、サーバーには送られません。共有リンクには項目の文字が入るので、見られたくない名前は入れないでください。</p>
+</section>
+<section class="card" style="margin-top:16px" aria-label="公平さチェックとチーム分け">
+<h2 style="margin-top:0;font-size:18px">公平さチェック</h2>
+<p class="note">「本当に公平？」と思ったら、同じ確率で10,000回まわした結果を見られます。同じ人が続けて当たるのは、公平でも普通に起こります。</p>
+<button class="btn sub" id="auditBtn" type="button">10,000回シミュレーション</button>
+<div id="auditResult"></div>
+<h2 style="font-size:18px">チーム分け</h2>
+<div class="row"><label for="teamCount" style="margin:0">チーム数</label>
+<input type="number" id="teamCount" min="2" max="20" value="2" style="width:80px">
+<button class="btn sub" id="teamBtn" type="button">チームに分ける</button>
+<button class="btn sub" id="teamCopyBtn" type="button">結果をコピー</button></div>
+<ul class="history" id="teamResult"></ul>
+</section>
+<nav class="tools" aria-label="ほかのツール">
+<a class="tool-card" href="web-roulette/"><b>Webルーレット</b><span>名前ルーレット・抽選に</span></a>
+<a class="tool-card" href="amidakuji/"><b>あみだくじ</b><span>名前とゴールを線でつなぐ</span></a>
+<a class="tool-card" href="saikoro/"><b>サイコロ</b><span>最大10個・多面ダイス対応</span></a>
+<a class="tool-card" href="random-number/"><b>ランダム数字</b><span>範囲を指定して数字を出す</span></a></nav>
+</main>
+<footer class="site"><div class="in">
+<span>きめぐる（仮）</span><a href="about/">このサイトについて</a><a href="privacy/">プライバシー</a><a href="terms/">利用規約</a>
+</div></footer>
+<script src="assets/common.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/wheel.js"></script>
+</body></html>
