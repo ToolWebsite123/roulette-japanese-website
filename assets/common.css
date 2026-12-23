@@ -39,3 +39,10 @@ footer.site .in{max-width:1100px;margin:auto;display:flex;gap:14px;flex-wrap:wra
 .switch input{width:20px;height:20px;accent-color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Light option (research: users want choice; dark stays default identity) */
+:root[data-theme=light]{color-scheme:light;--bg:#fdf3f4;--surface:#fff;--surface2:#fbe9ec;--ink:#2b0a0f;--muted:#7a3b47;--accent:#a31234;--accent2:#b57f1f;--line:#eccdd2}
+:root[data-theme=light] textarea,:root[data-theme=light] input[type=text],:root[data-theme=light] input[type=number],:root[data-theme=light] select{background:#fff}
+:root[data-theme=light] nav.main a[aria-current]{background:#f6d3da}
+:root[data-theme=light] nav.main a:hover{background:#fbe9ec}
+:root[data-theme=light] a{color:#a31234}
+.theme-toggle{margin-left:auto}

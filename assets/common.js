@@ -24,3 +24,21 @@ async function copyText(text, okMsg){
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function timeNow(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Theme toggle: dark crimson default, light option saved per device
+(function(){
+  try{ const t=localStorage.getItem('theme'); if(t)document.documentElement.dataset.theme=t; }catch(e){}
+  document.addEventListener('DOMContentLoaded',()=>{
+    const bar=document.querySelector('header.site .bar'); if(!bar)return;
+    const b=document.createElement('button');
+    b.type='button'; b.className='btn sub small theme-toggle'; b.id='themeToggle';
+    const label=()=>document.documentElement.dataset.theme==='light'?'ダークにする':'ライトにする';
+    b.textContent=label();
+    b.onclick=()=>{
+      const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+      document.documentElement.dataset.theme=next;
+      try{localStorage.setItem('theme',next);}catch(e){}
+      b.textContent=label();
+    };
+    bar.appendChild(b);
+  });
+})();

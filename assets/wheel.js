@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const pageKey=document.body.dataset.page||'home';
 const PALETTES={
- vivid:['#e4572e','#f2a03d','#2a9d8f','#4361ee','#9b5de5','#ef476f','#06d6a0','#118ab2','#f15bb5','#00bbf9','#fee440','#8ac926'],
+ vivid:['#c2183f','#4361ee','#f2a03d','#2a9d8f','#9b5de5','#ef476f','#118ab2','#06d6a0','#f15bb5','#00bbf9','#fee440','#8ac926'],
  pastel:['#ffb4a2','#ffcdb2','#b7e4c7','#a2d2ff','#cdb4db','#ffc8dd','#bde0fe','#caffbf','#fdffb6','#ffadad','#a0c4ff','#d0f4de'],
  wafu:['#c73e3a','#e8a13a','#5a7d4f','#3a5a7c','#7c4a6e','#b5654d','#8a9a5b','#4a6e6e','#a63d40','#d9a441','#6e7c4a','#5c4a7c'],
  mono:['#222','#555','#888','#aaa','#333','#666','#999','#bbb','#444','#777','#9a9a9a','#ccc']};
