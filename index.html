@@ -6,14 +6,19 @@
 <meta name="theme-color" content="#1d060c">
 <title>ルーレット｜項目を入れて回すだけの無料ルーレット作成ツール</title>
 <meta name="description" content="名前や候補を入れて回すだけ。確率%表示、当たりやすさ調整、除外・共有リンク対応の無料ルーレットです。登録不要。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://roulette-japanese-website.morecodetranslator.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/common.css">
 <style>
 .wheel-wrap{position:relative;max-width:520px;margin:auto}
 #wheel{width:100%;height:auto;display:block;cursor:pointer}
 .pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #dfac4c;z-index:2}
-.item-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14px}
+.item-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14px}
 .item-row .dot{width:14px;height:14px;border-radius:50%;flex:none}
-.item-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-row .nm{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item-row.excluded{opacity:.45}
 .item-row .pct{font-variant-numeric:tabular-nums;color:var(--muted);min-width:52px;text-align:right}
 .item-row .w{min-width:36px;text-align:center}
@@ -88,6 +93,8 @@
 <select id="pickN"><option value="1">1つ</option><option value="2">2つ</option><option value="3">3つ</option><option value="5">5つ</option></select></div>
 <div><label for="duration">回る時間</label>
 <select id="duration"><option value="2500">サクッと（約2.5秒）</option><option value="4500" selected>標準（約4.5秒）</option><option value="8000">ゆっくり（約8秒）</option></select></div>
+<div><label for="textSize">文字の大きさ</label>
+<input type="range" id="textSize" min="0.7" max="1.6" step="0.1" value="1" style="width:100%"></div>
 <div><label for="palette">色</label>
 <select id="palette"><option value="vivid">ビビッド</option><option value="pastel">パステル</option><option value="wafu">和風</option><option value="mono">モノクロ</option></select></div>
 </div>
@@ -97,6 +104,7 @@
 <label class="switch"><input type="checkbox" id="confetti" checked>紙吹雪</label>
 <label class="switch"><input type="checkbox" id="countdown">3・2・1カウント</label>
 <label class="switch"><input type="checkbox" id="verifyMode">公平モード（回す前にハッシュ公開）</label>
+<label class="switch"><input type="checkbox" id="survival">サバイバル（当たった項目が脱落、最後の1つが勝ち）</label>
 </div>
 </section>
 </div>

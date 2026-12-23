@@ -6,7 +6,7 @@ const PALETTES={
  pastel:['#ffb4a2','#ffcdb2','#b7e4c7','#a2d2ff','#cdb4db','#ffc8dd','#bde0fe','#caffbf','#fdffb6','#ffadad','#a0c4ff','#d0f4de'],
  wafu:['#c73e3a','#e8a13a','#5a7d4f','#3a5a7c','#7c4a6e','#b5654d','#8a9a5b','#4a6e6e','#a63d40','#d9a441','#6e7c4a','#5c4a7c'],
  mono:['#222','#555','#888','#aaa','#333','#666','#999','#bbb','#444','#777','#9a9a9a','#ccc']};
-let COLORS=PALETTES.vivid;
+let COLORS=PALETTES.vivid; let textScale=1; const imgCache={};
 let items=[]; // {name, weight, excluded}
 let history=[]; let spinCount=0; let spinning=false; let rotation=0; let lastRemoved=null;
 const PRESETS={
@@ -16,12 +16,13 @@ const PRESETS={
  junban:['1番','2番','3番','4番','5番','6番']
 };
 function parseText(text){
+  const prev={}; items.forEach(i=>{prev[i.name]={color:i.color,img:i.img};});
   const out=[];
   text.split('\n').forEach(line=>{
     const t=line.trim(); if(!t) return; // blank lines ignored
     const m=t.match(/^(.*?)\s*\*\s*(\d+(?:\.\d+)?)$/);
-    if(m&&m[1].trim()) out.push({name:m[1].trim(),weight:Math.min(99,Math.max(0.1,parseFloat(m[2]))),excluded:false});
-    else out.push({name:t,weight:1,excluded:false});
+    if(m&&m[1].trim()) out.push({name:m[1].trim(),weight:Math.min(99,Math.max(0.1,parseFloat(m[2]))),excluded:false,...(prev[m[1].trim()]||{})});
+    else out.push({name:t,weight:1,excluded:false,...(prev[t]||{})});
   });
   return out.slice(0,100);
 }
@@ -47,13 +48,24 @@ function renderList(){
   const el=$('itemList'); el.innerHTML='';
   items.forEach((it,idx)=>{
     const row=document.createElement('div'); row.className='item-row'+(it.excluded?' excluded':'');
-    row.innerHTML='<span class="dot" style="background:'+COLORS[idx%COLORS.length]+'"></span>'+
+    row.innerHTML='<span class="dot" style="background:'+(it.color||COLORS[idx%COLORS.length])+'"></span>'+
       '<span class="nm">'+esc(it.name)+(it.excluded?'（除外中）':'')+'</span>'+
       '<span class="pct">'+(it.excluded?'—':pct(it).toFixed(1)+'%')+'</span>'+
       '<button type="button" class="btn sub small" data-act="minus" aria-label="当たりやすさを下げる">−</button>'+
       '<span class="w">×'+it.weight+'</span>'+
       '<button type="button" class="btn sub small" data-act="plus" aria-label="当たりやすさを上げる">＋</button>'+
-      '<button type="button" class="btn sub small" data-act="toggle">'+(it.excluded?'戻す':'外す')+'</button>';
+      '<button type="button" class="btn sub small" data-act="toggle">'+(it.excluded?'戻す':'外す')+'</button>'+
+      '<input type="color" value="'+(it.color||COLORS[idx%COLORS.length])+'" aria-label="色を選ぶ" style="width:34px;height:30px;padding:0;border:0;background:none;cursor:pointer">'+
+      '<label class="btn sub small" style="cursor:pointer">画像<input type="file" accept="image/*" hidden></label>';
+    const colorIn=row.querySelector('input[type=color]');
+    colorIn.oninput=()=>{it.color=colorIn.value;draw();row.querySelector('.dot').style.background=it.color;save();};
+    const fileIn=row.querySelector('input[type=file]');
+    fileIn.onchange=()=>{const f=fileIn.files[0];if(!f)return;const rd=new FileReader();
+      rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;
+        const x=c.getContext('2d');const sc=Math.max(96/im.width,96/im.height);
+        x.drawImage(im,(96-im.width*sc)/2,(96-im.height*sc)/2,im.width*sc,im.height*sc);
+        it.img=c.toDataURL('image/jpeg',0.8);imgCache[it.name]=null;renderAll();save();toast('画像を入れました');};
+        im.src=rd.result;};rd.readAsDataURL(f);};
     row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const a=b.dataset.act;
       if(a==='plus') it.weight=Math.min(99,+(it.weight+ (it.weight>=1?1:0.1)).toFixed(1));
@@ -77,14 +89,20 @@ function draw(){
     const idx=items.indexOf(it);
     const sweep=it.weight/t*Math.PI*2;
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+sweep); ctx.closePath();
-    ctx.fillStyle=COLORS[idx%COLORS.length]; ctx.fill();
+    ctx.fillStyle=it.color||COLORS[idx%COLORS.length]; ctx.fill();
     ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
     // label
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+sweep/2);
-    ctx.fillStyle='#fff'; ctx.font='bold '+Math.max(15,Math.min(30,340/Math.max(6,list.length)))+'px sans-serif';
+    ctx.fillStyle='#fff'; ctx.font='bold '+(Math.max(15,Math.min(30,340/Math.max(6,list.length)))*textScale)+'px sans-serif';
     ctx.textAlign='right'; ctx.textBaseline='middle';
     let label=it.name; if(label.length>12) label=label.slice(0,11)+'…';
-    ctx.fillText(label,r-16,0); ctx.restore();
+    ctx.fillText(label,r-(it.img?86:16),0); ctx.restore();
+    if(it.img){ let im=imgCache[it.name];
+      if(!im){ im=new Image(); im.onload=()=>draw(); im.src=it.img; imgCache[it.name]=im; }
+      if(im.complete&&im.naturalWidth){ const mid=start+sweep/2, ix=cx+Math.cos(mid)*(r-42), iy=cy+Math.sin(mid)*(r-42);
+        ctx.save(); ctx.beginPath(); ctx.arc(ix,iy,30,0,Math.PI*2); ctx.clip();
+        ctx.drawImage(im,ix-30,iy-30,60,60); ctx.restore();
+        ctx.beginPath(); ctx.arc(ix,iy,30,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(); } }
     start+=sweep;
   });
   ctx.beginPath(); ctx.arc(cx,cy,r*0.16,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
@@ -96,21 +114,39 @@ function renderHistory(){
 }
 function renderAll(){ renderList(); draw(); renderHistory(); }
 let audioCtx=null;
-function tick(){
+function tick(freq){
   if(!$('sound').checked) return;
   try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.frequency.value=900; g.gain.setValueAtTime(0.06,audioCtx.currentTime);
+    o.frequency.value=freq||900; g.gain.setValueAtTime(0.06,audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.05);
     o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.06);
   }catch(e){}
+}
+function pickByFraction(list,frac){ const t=totalWeight(list); let x=frac*t;
+  for(const it of list){ x-=it.weight; if(x<0) return it; } return list[list.length-1]; }
+async function sha256hex(text){ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+let verifySeed=null,verifyCommit='';
+async function newCommitment(){
+  verifySeed=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  verifyCommit=await sha256hex(verifySeed+'|'+$('items').value);
+  const el=$('commitNote');
+  if(el)el.textContent='回す前の約束（ハッシュ）：'+verifyCommit.slice(0,24)+'… 結果はこの種から決まります。結果のあとで種明かしを表示するので、誰でも同じ計算で確かめられます。';
+}
+async function seedFractions(n){
+  if(!($('verifyMode')&&$('verifyMode').checked&&verifySeed)) return null;
+  const fracs=[];
+  for(let k=0;k<n;k++){ const h=await sha256hex(verifySeed+'|'+$('items').value+'|'+k);
+    fracs.push(parseInt(h.slice(0,12),16)/0x1000000000000); }
+  return fracs;
 }
 function pickWeighted(list){
   const t=totalWeight(list); let x=randInt(1000000)/1000000*t;
   for(const it of list){ x-=it.weight; if(x<0) return it; }
   return list[list.length-1];
 }
-function spin(){
+async function spin(){
   const list=active(); if(list.length<2||spinning) return;
   if($('countdown')&&$('countdown').checked&&!reducedMotion&&!spin._counted){
     spin._counted=true; spinning=true; renderList();
@@ -123,7 +159,8 @@ function spin(){
   const pickN=Math.min(parseInt($('pickN').value,10)||1, list.length);
   // fair ordered winners without replacement
   const pool=list.slice(); const winners=[];
-  for(let k=0;k<pickN;k++){ const w=pickWeighted(pool); winners.push(w); pool.splice(pool.indexOf(w),1); }
+  const seedFracs=await seedFractions(pickN);
+  for(let k=0;k<pickN;k++){ const w=seedFracs?pickByFraction(pool,seedFracs[k]):pickWeighted(pool); winners.push(w); pool.splice(pool.indexOf(w),1); }
   const winner=winners[0];
   const t=totalWeight(list);
   let acc=0; for(const it of list){ if(it===winner) break; acc+=it.weight; }
@@ -135,6 +172,8 @@ function spin(){
   let endRot=startRot+turns+(((target-startRot)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
   const t0=performance.now(); let lastTickSeg=-1;
   $('result').textContent='回っています…';
+  let drum=null;
+  if($('sound').checked&&dur>0){ let beat=0; drum=setInterval(()=>{tick(160+beat*8);beat++;},120); }
   function frame(now){
     const p=dur?Math.min(1,(now-t0)/dur):1;
     const ease=1-Math.pow(1-p,4);
@@ -143,7 +182,7 @@ function spin(){
     const seg=Math.floor(rotation/(Math.PI*2/list.length));
     if(seg!==lastTickSeg){ lastTickSeg=seg; if(p<1) tick(); }
     if(p<1) requestAnimationFrame(frame);
-    else finish(winners);
+    else { if(drum)clearInterval(drum); finish(winners); }
   }
   requestAnimationFrame(frame);
 }
@@ -156,7 +195,18 @@ function finish(winners){
     ? winners.map((x,i)=>(i+1)+'位：'+esc(x.name)).join('<br>')
     : '「'+esc(w.name)+'」に決まりました！<div class="note">当たる確率は '+p+'% でした</div>';
   $('result').setAttribute('aria-live','polite');
-  if($('autoExclude').checked){
+  if($('verifyMode')&&$('verifyMode').checked&&verifySeed){
+    $('result').innerHTML+='<div class="note">種明かし：'+verifySeed+'<br>回す前のハッシュ：'+verifyCommit.slice(0,24)+'…<br>確かめ方：SHA-256（種＋「|」＋項目テキスト＋「|0」）の先頭12桁を割合にして、確率の幅に当てはめると同じ結果になります。</div>';
+    verifySeed=null; newCommitment();
+  }
+  if($('survival')&&$('survival').checked){
+    winners.forEach(x=>x.excluded=true); lastRemoved=winners.slice();
+    $('undoBtn').style.display='';
+    const left=active();
+    if(left.length===1){ $('result').innerHTML='最後まで残ったのは「'+esc(left[0].name)+'」です！';
+      history.push({n:spinCount,name:'生存：'+left[0].name,pct:p,time:timeNow()}); }
+    else if(left.length>1){ $('result').innerHTML='「'+esc(w.name)+'」が脱落しました。残り'+left.length+'件です。もう一回回してください。'; }
+  } else if($('autoExclude').checked){
     winners.forEach(x=>x.excluded=true); lastRemoved=winners.slice();
     $('undoBtn').style.display='';
   }
@@ -209,6 +259,9 @@ function init(){
     copyText(history.map(h=>h.n+'回目：'+h.name+'（'+h.pct+'%）'+h.time).join('\n'),'履歴をコピーしました');
   };
   if($('palette')) $('palette').onchange=e=>{ COLORS=PALETTES[e.target.value]||PALETTES.vivid; renderAll(); };
+  if($('textSize')) $('textSize').oninput=e=>{ textScale=parseFloat(e.target.value); draw(); };
+  if($('verifyMode')){ $('verifyMode').addEventListener('change',e=>{ if(e.target.checked)newCommitment(); else $('commitNote').textContent=''; });
+    $('items').addEventListener('input',()=>{ if($('verifyMode').checked)newCommitment(); }); }
   $('clearHistoryBtn').onclick=()=>{ history=[]; spinCount=0; renderHistory(); save(); };
 }
 document.addEventListener('DOMContentLoaded',init);
@@ -344,8 +397,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const el=$('commitNote');
     if(el)el.textContent='回す前の約束（ハッシュ）：'+commitment.slice(0,24)+'… 結果のあとで種明かしを表示します。あとから結果を変えるとハッシュが合わなくなります。';
   }
-  if($('verifyMode')){
-    $('verifyMode').addEventListener('change',e=>{ if(e.target.checked)newCommitment(); else $('commitNote').textContent=''; });
+  if(false){
     $('items').addEventListener('input',()=>{ if($('verifyMode').checked)newCommitment(); });
     // intercept spin result reveal: watch result text change
     const obs=new MutationObserver(async()=>{
