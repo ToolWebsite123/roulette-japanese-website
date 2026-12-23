@@ -39,8 +39,12 @@
 <a href="random-number/">ランダム数字</a>
 </nav></div></header>
 <main>
+<section class="hero"><svg class="hero-wheel" viewBox="0 0 200 200" role="img" aria-label="カラフルなルーレットのイラスト"><path d="M100 100 L100.0 4.0 A96 96 0 0 1 148.0 16.9 Z" fill="#c2183f" stroke="#fff" stroke-width="2"/><path d="M100 100 L148.0 16.9 A96 96 0 0 1 183.1 52.0 Z" fill="#4361ee" stroke="#fff" stroke-width="2"/><path d="M100 100 L183.1 52.0 A96 96 0 0 1 196.0 100.0 Z" fill="#f2a03d" stroke="#fff" stroke-width="2"/><path d="M100 100 L196.0 100.0 A96 96 0 0 1 183.1 148.0 Z" fill="#2a9d8f" stroke="#fff" stroke-width="2"/><path d="M100 100 L183.1 148.0 A96 96 0 0 1 148.0 183.1 Z" fill="#9b5de5" stroke="#fff" stroke-width="2"/><path d="M100 100 L148.0 183.1 A96 96 0 0 1 100.0 196.0 Z" fill="#ef476f" stroke="#fff" stroke-width="2"/><path d="M100 100 L100.0 196.0 A96 96 0 0 1 52.0 183.1 Z" fill="#118ab2" stroke="#fff" stroke-width="2"/><path d="M100 100 L52.0 183.1 A96 96 0 0 1 16.9 148.0 Z" fill="#06d6a0" stroke="#fff" stroke-width="2"/><path d="M100 100 L16.9 148.0 A96 96 0 0 1 4.0 100.0 Z" fill="#f15bb5" stroke="#fff" stroke-width="2"/><path d="M100 100 L4.0 100.0 A96 96 0 0 1 16.9 52.0 Z" fill="#00bbf9" stroke="#fff" stroke-width="2"/><path d="M100 100 L16.9 52.0 A96 96 0 0 1 52.0 16.9 Z" fill="#fee440" stroke="#fff" stroke-width="2"/><path d="M100 100 L52.0 16.9 A96 96 0 0 1 100.0 4.0 Z" fill="#8ac926" stroke="#fff" stroke-width="2"/><circle cx="100" cy="100" r="20" fill="#fff"/><circle cx="100" cy="100" r="9" fill="#dfac4c"/></svg>
 <h1>ルーレット｜迷ったときは回して決めよう</h1>
 <p class="lead">候補を1行ずつ入れて回すだけ。ごはん、当番、順番など、決めにくいことを公平に決められます。</p>
+<div class="badges"><span class="badge">登録不要・無料</span><span class="badge">確率%が見える</span><span class="badge">公平さを証明できる</span><span class="badge">スマホOK</span></div>
+<a class="cta" href="#wheelCard">今すぐ回す</a>
+</section>
 <div class="grid2">
 <section class="card" id="wheelCard" aria-label="ルーレット">
 <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div>
@@ -135,12 +139,21 @@
 <button class="btn sub" id="teamCopyBtn" type="button">結果をコピー</button></div>
 <ul class="history" id="teamResult"></ul>
 </section>
+<h2 class="sec">使い方は3ステップ</h2>
+<div class="steps">
+<div class="step"><span class="num">1</span><b>候補を入れる</b><p class="note">名前や候補を1行ずつ。当たりやすさは「名前 *3」で調整できます。</p></div>
+<div class="step"><span class="num">2</span><b>回す</b><p class="note">大きなボタンを押すだけ。確率%は回す前から見えています。</p></div>
+<div class="step"><span class="num">3</span><b>共有する</b><p class="note">結果はLINE・X・QRコード・画像でそのまま送れます。</p></div>
+</div>
+<section class="trust"><h2 style="margin:0 0 6px;font-size:20px">「本当に公平？」を証明できます</h2>
+<p class="note" style="font-size:14px">公平モードでは、回す前にハッシュ（約束）を公開し、結果はその種から決まります。あとから結果を変えることはできません。誰でも<a href="verify/">検証ページ</a>で自分で計算して確かめられます。入力した項目はこの端末の中だけに保存されます。</p></section>
+<h2 class="sec">ほかのツール</h2>
 <nav class="tools" aria-label="ほかのツール">
-<a class="tool-card" href="web-roulette/"><b>Webルーレット</b><span>名前ルーレット・抽選に</span></a>
-<a class="tool-card" href="amidakuji/"><b>あみだくじ</b><span>名前とゴールを線でつなぐ</span></a>
-<a class="tool-card" href="saikoro/"><b>サイコロ</b><span>最大10個・多面ダイス対応</span></a>
-<a class="tool-card" href="verify/"><b>公平さ検証</b><span>種から結果を自分で確かめる</span></a>
-<a class="tool-card" href="random-number/"><b>ランダム数字</b><span>範囲を指定して数字を出す</span></a></nav>
+<a class="tool-card" href="web-roulette/"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#4361ee"/><path d="M26 26 L26 4 A22 22 0 0 1 45 37 Z" fill="#ef476f"/><path d="M26 26 L45 37 A22 22 0 0 1 7 37 Z" fill="#f2a03d"/><circle cx="26" cy="26" r="6" fill="#fff"/></svg><b>Webルーレット</b><span>名前ルーレット・抽選に</span></a>
+<a class="tool-card" href="amidakuji/"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2a9d8f"/><path d="M14 8v36M26 8v36M38 8v36M14 18h12M26 30h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><b>あみだくじ</b><span>名前とゴールを線でつなぐ</span></a>
+<a class="tool-card" href="saikoro/"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="6" width="40" height="40" rx="10" fill="#fff"/><circle cx="17" cy="17" r="4.5" fill="#c2183f"/><circle cx="35" cy="17" r="4.5" fill="#2b0a0f"/><circle cx="26" cy="26" r="4.5" fill="#2b0a0f"/><circle cx="17" cy="35" r="4.5" fill="#2b0a0f"/><circle cx="35" cy="35" r="4.5" fill="#2b0a0f"/></svg><b>サイコロ</b><span>最大10個・多面ダイス対応</span></a>
+<a class="tool-card" href="verify/"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4l16 6v14c0 12-7 20-16 24C17 44 10 36 10 24V10z" fill="#3ecf8e"/><path d="M18 26l6 6 11-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>公平さ検証</b><span>種から結果を自分で確かめる</span></a>
+<a class="tool-card" href="random-number/"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#9b5de5"/><text x="26" y="36" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">42</text></svg><b>ランダム数字</b><span>範囲を指定して数字を出す</span></a></nav>
 </main>
 <footer class="site"><div class="in">
 <span>きめぐる（仮）</span><a href="about/">このサイトについて</a><a href="privacy/">プライバシー</a><a href="terms/">利用規約</a>
