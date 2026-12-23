@@ -43,7 +43,18 @@
 </div>
 <button class="btn" id="makeBtn" type="button" style="margin-top:14px">あみだくじを作り直す</button>
 <p class="note">横線はブラウザの暗号用乱数で引かれ、ゴールの位置もシャッフルされます（あみだくじはそのままだと真下のゴールに寄りやすいため）。入力はこの端末の中だけに保存されます。</p>
-</section></div></main>
+</section></div>
+<section class="card" style="margin-top:16px" aria-label="チーム分け">
+<h2 style="margin-top:0;font-size:18px">チーム分け（最大100人）</h2>
+<p class="note">名前を入れてチーム数を選ぶと、公平にシャッフルして分けます。20人をA〜Eチームに分けるような使い方もできます。</p>
+<label for="teamNames">名前（1行に1人）</label>
+<textarea id="teamNames" placeholder="1行に1人ずつ"></textarea>
+<div class="row"><label for="amidaTeamCount" style="margin:0">チーム数</label>
+<input type="number" id="amidaTeamCount" min="2" max="20" value="2" style="width:80px">
+<button class="btn sub" id="amidaTeamBtn" type="button">チームに分ける</button>
+<button class="btn sub" id="amidaTeamCopyBtn" type="button">結果をコピー</button></div>
+<ul class="history" id="amidaTeamResult"></ul>
+</section></main>
 <footer class="site"><div class="in"><span>きめぐる（仮）</span>
 <a href="../about/">このサイトについて</a><a href="../privacy/">プライバシー</a><a href="../terms/">利用規約</a></div></footer>
 <script src="../assets/common.js"></script><script src="../assets/amida.js"></script>

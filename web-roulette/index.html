@@ -104,6 +104,7 @@
 <label class="switch"><input type="checkbox" id="confetti" checked>紙吹雪</label>
 <label class="switch"><input type="checkbox" id="countdown">3・2・1カウント</label>
 <label class="switch"><input type="checkbox" id="verifyMode">公平モード（回す前にハッシュ公開）</label>
+<label class="switch"><input type="checkbox" id="voice">結果を音声で読み上げ</label>
 <label class="switch"><input type="checkbox" id="survival">サバイバル（当たった項目が脱落、最後の1つが勝ち）</label>
 </div>
 </section>
@@ -115,6 +116,10 @@
 <div class="row">
 <button class="btn sub small" id="copyHistoryBtn" type="button">履歴をコピー</button>
 <button class="btn sub small" id="clearHistoryBtn" type="button">履歴を消す</button>
+<button class="btn sub small" id="csvBtn" type="button">履歴をCSVで保存</button>
+<button class="btn sub small" id="lineBtn" type="button">LINEで結果を送る</button>
+<button class="btn sub small" id="xBtn" type="button">Xで結果を投稿</button>
+<button class="btn sub small" id="embedBtn" type="button">埋め込みコードをコピー</button>
 </div>
 <p class="note">結果はブラウザの暗号用乱数（crypto.getRandomValues）で公平に決まります。入力した項目はこの端末の中だけに保存され、サーバーには送られません。共有リンクには項目の文字が入るので、見られたくない名前は入れないでください。</p>
 </section>

@@ -211,6 +211,10 @@ function finish(winners){
     $('undoBtn').style.display='';
   }
   renderAll(); save();
+  if($('voice')&&$('voice').checked&&'speechSynthesis' in window){
+    try{ const u=new SpeechSynthesisUtterance(winners.map(x=>x.name).join('、')+'に決まりました');
+      u.lang='ja-JP'; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+  }
   if($('confetti')&&$('confetti').checked&&!reducedMotion) confettiBurst();
 }
 function confettiBurst(){
@@ -263,6 +267,21 @@ function init(){
   if($('verifyMode')){ $('verifyMode').addEventListener('change',e=>{ if(e.target.checked)newCommitment(); else $('commitNote').textContent=''; });
     $('items').addEventListener('input',()=>{ if($('verifyMode').checked)newCommitment(); }); }
   $('clearHistoryBtn').onclick=()=>{ history=[]; spinCount=0; renderHistory(); save(); };
+  if($('csvBtn')) $('csvBtn').onclick=()=>{
+    if(!history.length){ toast('履歴がありません'); return; }
+    const csv='\ufeff回数,結果,確率%,時刻\n'+history.map(h=>[h.n,'"'+String(h.name).replace(/"/g,'""')+'"',h.pct,h.time].join(',')).join('\n');
+    const a=document.createElement('a'); a.download='roulette-history.csv';
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast('CSVを保存しました');
+  };
+  function resultText(){ const last=history[history.length-1];
+    return last? 'ルーレットの結果：「'+last.name+'」に決まりました' : 'ルーレットで公平に決めよう'; }
+  if($('lineBtn')) $('lineBtn').onclick=()=>{
+    window.open('https://line.me/R/msg/text/?'+encodeURIComponent(resultText()+' '+location.origin+location.pathname),'_blank','noopener'); };
+  if($('xBtn')) $('xBtn').onclick=()=>{
+    window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(resultText())+'&url='+encodeURIComponent(location.origin+location.pathname),'_blank','noopener'); };
+  if($('embedBtn')) $('embedBtn').onclick=()=>{
+    copyText('<iframe src="'+location.origin+location.pathname+'?embed=1" width="100%" height="720" style="border:0" loading="lazy" title="ルーレット"></iframe>','埋め込みコードをコピーしました'); };
 }
 document.addEventListener('DOMContentLoaded',init);
 })();
@@ -380,7 +399,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 document.addEventListener('DOMContentLoaded',()=>{
   const $=id=>document.getElementById(id);
   if(!$('items'))return;
-  if(new URLSearchParams(location.search).get('obs')==='1'){
+  const _q=new URLSearchParams(location.search); if(_q.get('obs')==='1'||_q.get('embed')==='1'){
     document.body.classList.add('obs');
     const st=document.createElement('style');
     st.textContent='body.obs{background:transparent}body.obs header,body.obs footer,body.obs .lead,body.obs h1{display:none}body.obs main{padding:0}body.obs .grid2{grid-template-columns:1fr}body.obs section[aria-label="項目の編集"],body.obs section[aria-label="結果の履歴"],body.obs section[aria-label="公平さチェックとチーム分け"],body.obs .tools{display:none}body.obs .card{border:0;background:transparent}';

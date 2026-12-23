@@ -111,3 +111,22 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded',init);
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const $=id=>document.getElementById(id);
+  if(!$('amidaTeamBtn'))return;
+  $('amidaTeamBtn').onclick=()=>{
+    const names=$('teamNames').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,100);
+    const n=Math.min(20,Math.max(2,parseInt($('amidaTeamCount').value,10)||2));
+    if(names.length<n){toast('名前がチーム数より少ないです');return;}
+    const shuffled=shuffle(names),teams=Array.from({length:n},()=>[]);
+    shuffled.forEach((name,i)=>teams[i%n].push(name));
+    const label=i=>i<26?String.fromCharCode(65+i):String(i+1);
+    $('amidaTeamResult').innerHTML=teams.map((t,i)=>'<li><span>チーム'+label(i)+'</span><b>'+esc(t.join('、'))+'</b></li>').join('');
+    $('amidaTeamResult').dataset.text=teams.map((t,i)=>'チーム'+label(i)+'：'+t.join('、')).join('\n');
+  };
+  $('amidaTeamCopyBtn').onclick=()=>{
+    const t=$('amidaTeamResult').dataset.text; if(!t){toast('先にチーム分けしてください');return;}
+    copyText(t,'チーム分けをコピーしました');
+  };
+});

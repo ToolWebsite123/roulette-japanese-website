@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d060c">
+<title>公平さ検証｜ルーレット結果を自分で確かめる</title>
+<meta name="description" content="公平モードの種と項目を入れると、ルーレットの結果が本当にその種から決まったか自分で計算して確かめられます。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://roulette-japanese-website.morecodetranslator.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/common.css"></head>
+<body>
+<header class="site"><div class="bar"><a class="logo" href="../">きめ<span>ぐる</span></a>
+<nav class="main" aria-label="ツール一覧"><a href="../">ルーレット</a><a href="../web-roulette/">Webルーレット</a><a href="../amidakuji/">あみだくじ</a><a href="../saikoro/">サイコロ</a><a href="../coin-toss/">コイントス</a><a href="../random-number/">ランダム数字</a></nav></div></header>
+<main><h1>公平さ検証｜結果を自分で確かめる</h1>
+<p class="lead">ルーレットの「公平モード」で表示された種（たね）と項目を入れると、結果が本当にその種から決まったかをここで計算できます。運営側があとから結果を変えることはできません。</p>
+<section class="card" aria-label="検証フォーム">
+<label for="seed">種明かしの種（結果に表示された英数字）</label>
+<input type="text" id="seed" placeholder="例：a1b2c3…" style="width:100%">
+<label for="vitems">項目（回したときと同じ内容を1行に1つ。当たりやすさは「名前 *3」の形）</label>
+<textarea id="vitems" placeholder="ラーメン&#10;カレー *2&#10;寿司"></textarea>
+<label for="claimed">発表された結果（任意・合っているか判定します）</label>
+<input type="text" id="claimed" placeholder="例：カレー" style="width:100%">
+<div class="row" style="margin-top:14px"><button class="btn" id="verifyBtn" type="button">検証する</button></div>
+<div class="result" id="vresult" aria-live="polite">種と項目を入れて「検証する」を押してください</div>
+<p class="note">計算方法：SHA-256（種＋「|」＋項目テキスト＋「|0」）の先頭12桁を0〜1の割合にし、項目の当たりやすさの幅に当てはめます。回す前に公開されたハッシュは SHA-256（種＋「|」＋項目テキスト）です。この計算はこの端末の中だけで行われます。</p>
+</section></main>
+<footer class="site"><div class="in"><span>きめぐる（仮）</span>
+<a href="../about/">このサイトについて</a><a href="../privacy/">プライバシー</a><a href="../terms/">利用規約</a></div></footer>
+<script src="../assets/common.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+$('verifyBtn').onclick=async()=>{
+ const seed=$('seed').value.trim(), text=$('vitems').value;
+ const lines=text.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{
+   const m=l.match(/^(.*?)\s*\*\s*([\d.]+)$/);return m?{name:m[1].trim(),w:parseFloat(m[2])}:{name:l,w:1};});
+ if(!seed||lines.length<2){$('vresult').textContent='種と項目（2つ以上）を入れてください';return;}
+ const commit=await sha(seed+'|'+text);
+ const h=await sha(seed+'|'+text+'|0');
+ const frac=parseInt(h.slice(0,12),16)/0x1000000000000;
+ const total=lines.reduce((s,x)=>s+x.w,0);let x=frac*total,winner=lines[lines.length-1];
+ for(const l of lines){x-=l.w;if(x<0){winner=l;break;}}
+ const claimed=$('claimed').value.trim();
+ let judge='';
+ if(claimed) judge=claimed===winner.name
+   ?'<div class="note">判定：発表された結果と一致しました。公平に決まっています。</div>'
+   :'<div class="note">判定：発表された結果と一致しません。種・項目テキスト（改行や空白も含む）が回したときと完全に同じか確認してください。</div>';
+ $('vresult').innerHTML='この種から決まる結果は「'+esc(winner.name)+'」です'+judge+
+  '<div class="note">回す前のハッシュ：'+commit.slice(0,24)+'…<br>割合：'+(frac*100).toFixed(2)+'%</div>';
+};
+</script>
+</body></html>
