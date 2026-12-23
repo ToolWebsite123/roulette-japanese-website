@@ -26,7 +26,7 @@ function timeNow(){ const d=new Date(); return String(d.getHours()).padStart(2,'
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Theme toggle: dark crimson default, light option saved per device
 (function(){
-  try{ const t=localStorage.getItem('theme'); if(t)document.documentElement.dataset.theme=t; }catch(e){}
+  try{ const t=localStorage.getItem('theme'); document.documentElement.dataset.theme=t||'light'; }catch(e){ document.documentElement.dataset.theme='light'; }
   document.addEventListener('DOMContentLoaded',()=>{
     const bar=document.querySelector('header.site .bar'); if(!bar)return;
     const b=document.createElement('button');
